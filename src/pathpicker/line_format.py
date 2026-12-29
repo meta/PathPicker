@@ -305,8 +305,15 @@ class LineMatch(LineBase):
             self.update_decorated_match(max_len=space_for_printing)
             self.is_truncated = True
         else:
-            # first check what our expanded size would be:
-            expanded_size = len(str(self.before_text)) + len(self.get_match())
+            # first check what our expanded size would be. Count the
+            # decorator too: otherwise a selected line that only overflows
+            # because of the arrow gets expanded and truncated again on
+            # every redraw, and each change dirties the line again
+            expanded_size = (
+                len(str(self.before_text))
+                + len(self.get_decorator())
+                + len(self.get_match())
+            )
             if expanded_size < space_for_printing and self.is_truncated:
                 # if the screen gets resized, we might be truncated
                 # from a previous render but **now** we have room.
